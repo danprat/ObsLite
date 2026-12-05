@@ -111,7 +111,8 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-14
+    # macos-13 is the Intel runner available to this repository's Actions plan.
+    runs-on: macos-13
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
