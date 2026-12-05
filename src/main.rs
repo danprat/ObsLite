@@ -21,6 +21,10 @@ use linux as platform;
 mod win;
 #[cfg(windows)]
 use win as platform;
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+use macos as platform;
 
 use std::path::PathBuf;
 use std::time::Duration;

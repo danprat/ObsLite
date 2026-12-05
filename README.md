@@ -1,7 +1,7 @@
 # Obs Lite
 
-Lightweight screen recorder for Windows and Linux, a small alternative to OBS Studio for recording:
-on Windows a single ~7 MB `.exe`, on Linux a ~4 MB Flatpak, with no bundled browser. The interface
+Lightweight screen recorder for Windows, Linux and macOS, a small alternative to OBS Studio for recording:
+on Windows a single ~7 MB `.exe`, on Linux a ~4 MB Flatpak and on macOS an app bundle, with no bundled browser. The interface
 follows OBS Studio, so OBS users find everything where they expect it.
 
 **Website and downloads: <https://25dark25.github.io/ObsLite/>** (in the same 11 languages as the app)
@@ -71,6 +71,8 @@ every 2 s and no B-frames. Recording, OBS takes a little less CPU; Obs Lite less
 ## Requirements
 
 - Windows 11. Windows 10 has not been tested.
+- macOS 13 or later. The macOS build uses AVFoundation through GStreamer for screen and webcam
+  capture, CoreAudio for the microphone, and VideoToolbox for H.264 when the plugin is available.
 - A GPU with a working driver (NVIDIA, Intel or AMD). Its hardware H.264 encoder is used; without
   one, the Windows software encoder takes over (more CPU). Tested: Intel Quick Sync, and the
   software encoder.
@@ -95,6 +97,22 @@ every 2 s and no B-frames. Recording, OBS takes a little less CPU; Obs Lite less
 2. Press *Start Recording* (*Iniciar Grabación* in Spanish), or `Ctrl+Alt+R`. By default it
    records the main display and desktop audio at 60 fps to your *Videos* folder.
    On Linux, the desktop first asks which screen or window to share.
+
+### macOS development build
+
+Install GStreamer and its Apple media plugins with Homebrew, then build the app bundle:
+
+```sh
+brew install gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav gst-plugins-ugly
+cargo build --release
+sh packaging/macos/build.sh dist
+open "dist/Obs Lite.app"
+```
+
+The first screen recording asks for Screen Recording permission in *System Settings › Privacy &
+Security › Screen Recording*. Enable microphone or camera access there when those sources are
+used. macOS records the screen and microphone. Desktop or per-application audio needs a virtual
+CoreAudio loopback device and is disabled by default.
 
 ## Interface
 
@@ -205,6 +223,14 @@ The same interface and recordings, with what Linux desktops allow:
   folder; the screen, the webcam, hotkeys and any other folder go through the desktop, which
   asks. The full list, with the reason for each, is in
   [the manifest](packaging/flatpak/io.github._25Dark25.ObsLite.yml).
+
+## macOS
+
+The macOS backend uses `avfvideosrc capture-screen=true` for the primary display and
+`osxaudiosrc` for the microphone. H.264 encoding tries VideoToolbox first, then x264 or OpenH264.
+Window capture, application audio, global screen-source selection and automatic in-app updates
+are not available in this first backend. Screen recording, microphone and camera access are
+controlled by macOS privacy settings.
 
 ## Configuration
 
@@ -389,6 +415,8 @@ WASAPI desktop + mic + app ─► mixer paced by the same clock (fills silence)
   (`capture.rs`), GStreamer encoding and MP4 (`encoder.rs`), audio (`audio.rs`), webcam through
   the Camera portal (`camera.rs`), hotkeys through the GlobalShortcuts portal (`hotkeys.rs`), system
   calls (`sys.rs`).
+- `src/macos/`: the macOS side: AVFoundation screen and webcam capture, CoreAudio microphone
+  capture, GStreamer encoding with VideoToolbox fallback, global hotkeys and native system calls.
 - `src/win/`: the Windows side: capture sessions (`capture.rs`), display duplication
   (`duplication.rs`), canvas, frame queue and encoder
   (`encoder.rs`), Media Foundation (`mf.rs`), WASAPI (`audio.rs`), webcam (`camera.rs`), hotkeys

@@ -40,6 +40,14 @@ pollster = "0.4.0"
 # StatusNotifierItem over D-Bus, without GTK.
 tray-icon = { version = "0.26.0", default-features = false, features = ["ksni"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.10.0"
+gstreamer = "0.25.4"
+gstreamer-app = "0.25.2"
+gstreamer-video = "0.25.4"
+libc = "0.2"
+tray-icon = { version = "0.26.0", default-features = false }
+
 [profile.release]
 opt-level = 3
 lto = true

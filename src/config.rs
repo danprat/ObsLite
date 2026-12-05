@@ -198,7 +198,9 @@ impl Default for Config {
             resolution: Resolution::Native,
             quality: Quality::Medium,
             cursor: true,
-            system_audio: true,
+            // macOS does not expose desktop audio through CoreAudio without a virtual loopback
+            // device. Keep the default quiet until the user chooses one.
+            system_audio: !cfg!(target_os = "macos"),
             system_volume: 1.0,
             system_muted: false,
             mic: false,

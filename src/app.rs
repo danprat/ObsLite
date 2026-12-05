@@ -280,8 +280,9 @@ impl App {
         // An installer downloaded by the last update has been run by now.
         #[cfg(windows)]
         let _ = std::fs::remove_file(update::installer_path());
-        // The Flatpak has no network access, for privacy; Linux users follow the Releases page.
-        if cfg!(windows) && app.config.check_updates {
+        // The Flatpak has no network access, for privacy. Windows and macOS use their native
+        // command-line HTTP clients for the release notice.
+        if cfg!(any(windows, target_os = "macos")) && app.config.check_updates {
             let (tx, rx) = mpsc::channel();
             let ctx = cc.egui_ctx.clone();
             thread::spawn(move || {
@@ -1938,11 +1939,11 @@ impl App {
     }
 }
 
-/// Opens a web page in the default browser (only the update check, on Windows, has any).
+/// Opens a web page in the default browser for update links.
 fn open_url(url: &str) {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     crate::platform::sys::open_url(url);
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     let _ = url;
 }
 
