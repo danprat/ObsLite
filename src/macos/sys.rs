@@ -90,5 +90,5 @@ pub fn http_get(url: &str) -> Result<String, String> {
 }
 
 pub fn not_yet() -> String {
-    crate::i18n::tr!("todavía no disponible en macOS", "not available on macOS yet").to_owned()
+    super::not_yet()
 }

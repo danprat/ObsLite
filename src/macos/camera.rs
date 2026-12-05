@@ -24,7 +24,7 @@ pub fn list_devices() -> Vec<CameraDevice> {
     let devices = monitor.devices();
     monitor.stop();
     if devices.is_empty() {
-        vec![CameraDevice { id: String::new(), name: tr!("Cámara predeterminada", "Default Camera").to_owned() }]
+        vec![CameraDevice { id: String::new(), name: tr!("Cámara", "Camera").to_owned() }]
     } else {
         devices
             .into_iter()

@@ -187,7 +187,7 @@ pub struct Session {
 impl Session {
     pub fn start(opts: SessionOptions, repaint: Option<eframe::egui::Context>) -> Result<Self, String> {
         if !matches!(opts.source, SourceId::Monitor(_)) {
-            return Err(tr!("esta fuente no está disponible en macOS", "this source is not available on macOS").to_owned());
+            return Err(tr!("esta fuente no está disponible", "this source is not available").to_owned());
         }
         gst::init().map_err(|e| e.to_string())?;
         let shared = Arc::new(Shared::new(repaint));

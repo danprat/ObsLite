@@ -9,5 +9,5 @@ pub mod hotkeys;
 pub mod sys;
 
 fn not_yet() -> String {
-    crate::i18n::tr!("todavía no disponible en macOS", "not available on macOS yet").to_owned()
+    "not available on macOS yet".to_owned()
 }
