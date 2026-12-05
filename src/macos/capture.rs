@@ -27,7 +27,7 @@ type Size = (u32, u32);
 /// macOS exposes the main display through AVFoundation's screen source. Additional monitors are
 /// intentionally represented by the same source until a ScreenCaptureKit backend is added.
 pub fn list_sources() -> Vec<Source> {
-    vec![Source { id: SourceId::Monitor(0), label: tr!("Pantalla principal", "Main Display").to_owned() }]
+    vec![Source { id: SourceId::Monitor(0), label: tr!("Captura de pantalla", "Display Capture").to_owned() }]
 }
 
 pub fn list_audio_apps() -> Vec<AudioApp> {
