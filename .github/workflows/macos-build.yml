@@ -11,8 +11,16 @@ permissions:
 
 jobs:
   build:
-    # macos-15-intel is the supported Intel runner for this repository's Actions plan.
-    runs-on: macos-15-intel
+    name: Build macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,9 +33,11 @@ jobs:
       - name: Build
         run: cargo build --locked --release
       - name: Package app bundle
-        run: sh packaging/macos/build.sh dist
+        run: |
+          sh packaging/macos/build.sh dist
+          mv dist/obs-lite-*-macos.zip "dist/obs-lite-${{ matrix.arch }}-macos.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: obs-lite-macos
-          path: dist/obs-lite-*-macos.zip
+          name: obs-lite-macos-${{ matrix.arch }}
+          path: dist/obs-lite-${{ matrix.arch }}-macos.zip
           if-no-files-found: error
